@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>단어 5종경기</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Noto+Sans+KR:wght@400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090f;
+  --panel: #0d1117;
+  --card: #131920;
+  --card2: #1a2430;
+  --border: rgba(255,255,255,0.07);
+  --text: #e8f0f8;
+  --dim: #607080;
+  --radius: 16px;
+  /* event colors */
+  --e1: #00b4d8; /* swim - cyan */
+  --e2: #f77f00; /* cycle - orange */
+  --e3: #06d6a0; /* run - green */
+  --e4: #e63946; /* archery - red */
+  --e5: #ffd60a; /* sprint - yellow */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: 'Noto Sans KR', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+/* ── BACKGROUNDS ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0,180,216,0.12) 0%, transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+.container { max-width: 600px; margin: 0 auto; padding: 0 14px 80px; position: relative; z-index: 1; }
+
+/* ── SCREENS ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── INTRO ── */
+.intro-hero {
+  text-align: center;
+  padding: 40px 0 30px;
+}
+.torch { font-size: 72px; display: block; animation: torchFlicker 1.8s ease-in-out infinite alternate; }
+@keyframes torchFlicker {
+  from { transform: scale(1) rotate(-3deg); filter: drop-shadow(0 0 12px #f77f00); }
+  to   { transform: scale(1.08) rotate(3deg); filter: drop-shadow(0 0 28px #ffd60a); }
+}
+.intro-hero h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(22px, 6vw, 36px);
+  font-weight: 900;
+  background: linear-gradient(135deg, #00b4d8, #06d6a0, #ffd60a, #f77f00);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  letter-spacing: 2px; margin-bottom: 8px;
+}
+.intro-hero p { font-size: 13px; color: var(--dim); }
+
+.events-preview {
+  display: flex; flex-direction: column; gap: 10px;
+  margin: 24px 0;
+}
+.event-row {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px;
+}
+.event-icon { font-size: 28px; width: 36px; text-align: center; flex-shrink: 0; }
+.event-info h3 { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.event-info p { font-size: 12px; color: var(--dim); }
+.event-pts { font-family: 'Space Mono', monospace; font-size: 12px; margin-left: auto; flex-shrink: 0; padding: 4px 10px; border-radius: 20px; }
+
+.start-big-btn {
+  width: 100%; padding: 18px;
+  background: linear-gradient(135deg, #00b4d8, #06d6a0);
+  border: none; border-radius: var(--radius);
+  font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900;
+  color: #000; letter-spacing: 3px; cursor: pointer;
+  box-shadow: 0 4px 30px rgba(0,180,216,0.4);
+  transition: all 0.2s;
+}
+.start-big-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(0,180,216,0.5); }
+
+/* ── EVENT INTRO ── */
+.event-intro-screen { text-align: center; padding: 40px 0; }
+.event-number-label {
+  font-family: 'Space Mono', monospace; font-size: 12px;
+  color: var(--dim); letter-spacing: 3px; margin-bottom: 16px;
+  text-transform: uppercase;
+}
+.big-event-icon { font-size: 80px; display: block; margin-bottom: 16px; animation: bounce 0.6s ease; }
+@keyframes bounce { 0%{transform:scale(0.5);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+.event-title-big {
+  font-family: 'Orbitron', sans-serif; font-size: clamp(20px,5vw,28px); font-weight: 900;
+  margin-bottom: 8px;
+}
+.event-desc {
+  font-size: 14px; color: var(--dim); line-height: 1.7;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; margin: 20px 0;
+  text-align: left;
+}
+.event-desc strong { color: var(--text); }
+.q-count-badge {
+  display: inline-block; padding: 6px 16px;
+  border-radius: 20px; font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
+  margin-bottom: 20px;
+}
+.go-btn {
+  width: 100%; padding: 15px;
+  border: none; border-radius: var(--radius);
+  font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900;
+  color: #000; cursor: pointer; letter-spacing: 2px;
+  transition: all 0.2s;
+}
+.go-btn:hover { transform: translateY(-2px); }
+
+/* ── PROGRESS HEADER ── */
+.progress-header {
+  padding: 16px 0 12px;
+  position: sticky; top: 0; z-index: 10;
+  background: var(--bg);
+}
+.event-dots {
+  display: flex; gap: 6px; justify-content: center; margin-bottom: 10px;
+}
+.event-dot {
+  width: 32px; height: 6px; border-radius: 3px;
+  background: var(--card2); transition: all 0.3s;
+}
+.event-dot.done { background: #06d6a0; }
+.event-dot.active { background: var(--active-color, #00b4d8); box-shadow: 0 0 8px var(--active-color, #00b4d8); }
+
+.q-progress-wrap { background: var(--card); border-radius: 4px; height: 5px; overflow: hidden; }
+.q-progress-bar { height: 100%; border-radius: 4px; transition: width 0.35s ease; }
+
+.q-meta {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 8px; font-size: 12px;
+}
+.q-meta-left { display: flex; align-items: center; gap: 8px; font-family: 'Space Mono', monospace; color: var(--dim); }
+.q-event-tag { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #000; }
+.q-score-tag { font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700; }
+
+/* ── QUESTION CARD ── */
+.question-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 18px;
+  margin: 12px 0;
+  position: relative;
+  overflow: hidden;
+}
+.question-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--active-color, #00b4d8);
+}
+.q-label {
+  font-size: 11px; color: var(--dim); letter-spacing: 2px;
+  font-family: 'Space Mono', monospace; margin-bottom: 14px; text-transform: uppercase;
+}
+.q-word {
+  font-family: 'Space Mono', monospace; font-size: 22px; font-weight: 700;
+  margin-bottom: 10px; color: var(--active-color, #00b4d8);
+}
+.q-def {
+  font-size: 14px; line-height: 1.8; color: #cde; margin-bottom: 10px;
+}
+.q-kr {
+  font-size: 13px; color: #c8a84b;
+  background: rgba(200,168,75,0.1);
+  border-radius: 8px; padding: 8px 12px;
+  border-left: 2px solid #c8a84b;
+  display: inline-block; width: 100%;
+}
+.tts-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.tts-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 12px; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.05);
+  color: var(--text); font-size: 12px; font-family: 'Space Mono', monospace; font-weight: 700;
+  cursor: pointer; transition: all 0.18s;
+}
+.tts-btn:hover { background: rgba(255,255,255,0.12); }
+.tts-btn.speaking { background: var(--active-color,#00b4d8); border-color: var(--active-color,#00b4d8); color: #000; animation: pulseTts 0.5s ease infinite alternate; }
+@keyframes pulseTts { from{box-shadow:0 0 4px var(--active-color,#00b4d8)} to{box-shadow:0 0 14px var(--active-color,#00b4d8)} }
+
+/* ── TIMER (Event 5) ── */
+.timer-ring-wrap {
+  display: flex; justify-content: center; margin-bottom: 8px;
+}
+.timer-ring { width: 70px; height: 70px; position: relative; }
+.timer-ring svg { transform: rotate(-90deg); }
+.timer-ring circle { fill: none; stroke-width: 6; }
+.timer-bg { stroke: var(--card2); }
+.timer-fg { stroke: var(--e5); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.timer-num {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; color: var(--e5);
+}
+
+/* ── CHOICES ── */
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+@media (max-width: 400px) { .choices { grid-template-columns: 1fr; } }
+.choice-btn {
+  background: var(--card2); border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 12px; padding: 15px 12px;
+  color: var(--text); font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.18s; text-align: left; line-height: 1.4;
+}
+.choice-btn .num { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; align-items: center; justify-content: center; margin-right: 7px; background: rgba(255,255,255,0.08); color: var(--dim); }
+.choice-btn:hover:not(:disabled) { border-color: var(--active-color,#00b4d8); background: rgba(255,255,255,0.06); transform: translateY(-1px); }
+.choice-btn.correct { background: rgba(6,214,160,0.12); border-color: #06d6a0; color: #06d6a0; }
+.choice-btn.correct .num { background: #06d6a0; color: #000; }
+.choice-btn.wrong   { background: rgba(230,57,70,0.12);  border-color: #e63946; color: #e63946; }
+.choice-btn.wrong .num { background: #e63946; color: #fff; }
+.choice-btn:disabled { cursor: default; }
+
+/* ── FEEDBACK ── */
+.feedback {
+  min-height: 30px; text-align: center;
+  font-family: 'Orbitron', sans-serif; font-size: 16px; font-weight: 900; letter-spacing: 1px;
+  margin-bottom: 8px; transition: all 0.2s;
+}
+.feedback.correct { color: #06d6a0; }
+.feedback.wrong   { color: #e63946; }
+
+.next-btn {
+  width: 100%; padding: 14px;
+  border: none; border-radius: var(--radius);
+  font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 900;
+  color: #000; cursor: pointer; letter-spacing: 2px;
+  display: none; transition: all 0.2s;
+}
+.next-btn:hover { transform: translateY(-2px); }
+
+/* ── SPELLING ── */
+.spell-answer-display {
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 6px;
+  min-height: 54px; background: var(--panel);
+  border: 2px solid rgba(230,57,70,0.3); border-radius: 12px;
+  padding: 10px; margin-bottom: 12px; align-items: center;
+}
+.letter-placed {
+  width: 36px; height: 40px; background: var(--e4);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; color: #000;
+  cursor: pointer; transition: all 0.15s; animation: popIn 0.15s ease;
+}
+@keyframes popIn { from{transform:scale(0.6);opacity:0} to{transform:scale(1);opacity:1} }
+.letter-placed:hover { transform: scale(1.1) translateY(-3px); }
+.letter-ghost {
+  width: 36px; height: 40px; border: 2px dashed rgba(255,255,255,0.15);
+  border-radius: 8px;
+}
+
+.letter-bank {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+  margin-bottom: 14px;
+}
+.letter-tile {
+  width: 38px; height: 44px; background: var(--card2);
+  border: 1.5px solid rgba(255,255,255,0.15); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; color: var(--text);
+  cursor: pointer; transition: all 0.15s; user-select: none;
+}
+.letter-tile:hover:not(.used) { background: rgba(230,57,70,0.2); border-color: var(--e4); transform: translateY(-2px); }
+.letter-tile.used { opacity: 0.2; pointer-events: none; }
+
+.spell-actions { display: flex; gap: 8px; margin-bottom: 12px; }
+.spell-del-btn {
+  flex: 1; padding: 12px; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+  color: var(--dim); font-family: 'Noto Sans KR', sans-serif; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+}
+.spell-del-btn:hover { background: rgba(255,255,255,0.12); color: var(--text); }
+.spell-check-btn {
+  flex: 2; padding: 12px; background: var(--e4);
+  border: none; border-radius: 10px;
+  color: #fff; font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 900;
+  cursor: pointer; letter-spacing: 1px; transition: all 0.15s;
+}
+.spell-check-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(230,57,70,0.4); }
+.spell-check-btn:disabled { opacity: 0.5; pointer-events: none; }
+.spell-hint { font-size: 13px; color: var(--dim); text-align: center; margin-bottom: 8px; }
+.spell-hint span { color: var(--e4); font-weight: 700; }
+
+/* ── EVENT RESULT ── */
+.event-result-screen { text-align: center; padding: 30px 0; }
+.event-result-icon { font-size: 60px; display: block; margin-bottom: 10px; animation: bounce 0.5s ease; }
+.event-result-title { font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 900; margin-bottom: 6px; }
+.event-score-display {
+  font-family: 'Orbitron', sans-serif; font-size: 52px; font-weight: 900;
+  margin: 8px 0 4px;
+}
+.event-result-sub { font-size: 13px; color: var(--dim); margin-bottom: 20px; }
+.star-row { display: flex; justify-content: center; gap: 6px; font-size: 32px; margin-bottom: 20px; }
+
+.wrong-review {
+  background: var(--card); border: 1px solid rgba(230,57,70,0.2);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 20px; text-align: left;
+}
+.wrong-review h4 { font-size: 13px; color: #e63946; margin-bottom: 10px; letter-spacing: 1px; font-family: 'Orbitron', sans-serif; }
+.wrong-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+.wrong-item:last-child { border-bottom: none; }
+.wrong-word { font-family: 'Space Mono', monospace; color: #e63946; font-weight: 700; margin-right: 6px; }
+.wrong-kr { font-size: 12px; color: var(--dim); }
+
+.continue-btn {
+  width: 100%; padding: 15px;
+  background: linear-gradient(135deg, #06d6a0, #00b4d8);
+  border: none; border-radius: var(--radius);
+  font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900;
+  color: #000; cursor: pointer; letter-spacing: 2px;
+  box-shadow: 0 4px 20px rgba(6,214,160,0.3); transition: all 0.2s;
+}
+.continue-btn:hover { transform: translateY(-2px); }
+
+/* ── FINAL RESULT ── */
+.final-screen { text-align: center; padding: 30px 0; }
+.medal-display { font-size: 80px; display: block; animation: bounce 0.6s ease; margin-bottom: 10px; }
+.final-title { font-family: 'Orbitron', sans-serif; font-size: 16px; color: var(--dim); margin-bottom: 6px; }
+.final-score { font-family: 'Orbitron', sans-serif; font-size: 56px; font-weight: 900; margin-bottom: 2px; }
+.final-max { font-size: 13px; color: var(--dim); margin-bottom: 6px; }
+.final-grade {
+  display: inline-block; padding: 8px 24px; border-radius: 40px;
+  font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900;
+  margin-bottom: 24px;
+}
+
+.breakdown {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px; margin-bottom: 20px; text-align: left;
+}
+.breakdown h4 { font-size: 12px; color: var(--dim); letter-spacing: 2px; margin-bottom: 12px; font-family: 'Space Mono', monospace; }
+.breakdown-row {
+  display: flex; align-items: center; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.breakdown-row:last-child { border-bottom: none; }
+.bd-icon { font-size: 22px; width: 30px; text-align: center; }
+.bd-name { flex: 1; font-size: 13px; font-weight: 700; }
+.bd-bar-wrap { width: 80px; height: 6px; background: var(--card2); border-radius: 3px; overflow: hidden; }
+.bd-bar { height: 100%; border-radius: 3px; }
+.bd-pts { font-family: 'Space Mono', monospace; font-size: 12px; color: var(--dim); width: 50px; text-align: right; }
+
+.retry-final-btn {
+  width: 100%; padding: 15px; margin-bottom: 10px;
+  background: linear-gradient(135deg, #f77f00, #ffd60a);
+  border: none; border-radius: var(--radius);
+  font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900;
+  color: #000; cursor: pointer; letter-spacing: 2px;
+  box-shadow: 0 4px 20px rgba(247,127,0,0.4); transition: all 0.2s;
+}
+.retry-final-btn:hover { transform: translateY(-2px); }
+
+/* ── CONFETTI ── */
+.confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+.cp { position: absolute; width: 10px; height: 10px; top: -10px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div class="confetti-wrap" id="confettiWrap"></div>
+<div class="container">
+
+<!-- ── SCREEN: INTRO ── -->
+<div class="screen active" id="screenIntro">
+  <div class="intro-hero">
+    <span class="torch">🔥</span>
+    <h1>단어 5종경기</h1>
+    <p>중2 영어 · 46개 단어 완전 정복 도전!</p>
+  </div>
+  <div class="events-preview">
+    <div class="event-row">
+      <span class="event-icon">🏊</span>
+      <div class="event-info">
+        <h3 style="color:var(--e1)">1종목 — 영영 읽기</h3>
+        <p>영영 풀이를 읽고 알맞은 단어 고르기</p>
+      </div>
+      <span class="event-pts" style="background:rgba(0,180,216,0.15);color:var(--e1)">×8문제</span>
+    </div>
+    <div class="event-row">
+      <span class="event-icon">🚴</span>
+      <div class="event-info">
+        <h3 style="color:var(--e2)">2종목 — 한글→영어</h3>
+        <p>한글 뜻을 보고 영어 단어 고르기</p>
+      </div>
+      <span class="event-pts" style="background:rgba(247,127,0,0.15);color:var(--e2)">×8문제</span>
+    </div>
+    <div class="event-row">
+      <span class="event-icon">🏃</span>
+      <div class="event-info">
+        <h3 style="color:var(--e3)">3종목 — 영어→한글</h3>
+        <p>영어 단어를 보고 한글 뜻 고르기</p>
+      </div>
+      <span class="event-pts" style="background:rgba(6,214,160,0.15);color:var(--e3)">×8문제</span>
+    </div>
+    <div class="event-row">
+      <span class="event-icon">✏️</span>
+      <div class="event-info">
+        <h3 style="color:var(--e4)">4종목 — 스펠링</h3>
+        <p>한글 뜻 보고 글자 타일로 단어 완성하기</p>
+      </div>
+      <span class="event-pts" style="background:rgba(230,57,70,0.15);color:var(--e4)">×6문제</span>
+    </div>
+    <div class="event-row">
+      <span class="event-icon">⚡</span>
+      <div class="event-info">
+        <h3 style="color:var(--e5)">5종목 — 타임어택</h3>
+        <p>8초 안에 영영 풀이 보고 단어 고르기</p>
+      </div>
+      <span class="event-pts" style="background:rgba(255,214,10,0.15);color:var(--e5)">×8문제</span>
+    </div>
+  </div>
+  <button class="start-big-btn" onclick="startGame()">🏁 경기 시작!</button>
+</div>
+
+<!-- ── SCREEN: EVENT INTRO ── -->
+<div class="screen" id="screenEventIntro">
+  <div class="event-intro-screen">
+    <div class="event-number-label" id="evNumLabel">EVENT 1 / 5</div>
+    <span class="big-event-icon" id="evBigIcon">🏊</span>
+    <div class="event-title-big" id="evTitle">영영 읽기</div>
+    <div class="event-desc" id="evDesc"></div>
+    <div class="q-count-badge" id="evBadge">8문제 · 각 10점</div>
+    <button class="go-btn" id="evGoBtn" onclick="startEvent()">출발! →</button>
+  </div>
+</div>
+
+<!-- ── SCREEN: QUESTION ── -->
+<div class="screen" id="screenQuestion">
+  <div class="progress-header">
+    <div class="event-dots" id="eventDots"></div>
+    <div class="q-progress-wrap">
+      <div class="q-progress-bar" id="qProgressBar" style="width:0%"></div>
+    </div>
+    <div class="q-meta">
+      <div class="q-meta-left">
+        <span class="q-event-tag" id="qEventTag">1종목</span>
+        <span id="qCounter">1 / 8</span>
+      </div>
+      <span class="q-score-tag" id="qScoreTag">0점</span>
+    </div>
+  </div>
+
+  <!-- MCQ question -->
+  <div id="mcqArea">
+    <div class="question-card" id="questionCard">
+      <div class="q-label" id="qLabel">이 단어는?</div>
+      <div id="qWordArea"></div>
+      <div id="qDefArea"></div>
+      <div id="qKrArea"></div>
+      <div class="tts-row" id="ttsRow"></div>
+    </div>
+    <!-- Timer (Event 5 only) -->
+    <div id="timerArea" style="display:none">
+      <div class="timer-ring-wrap">
+        <div class="timer-ring">
+          <svg width="70" height="70" viewBox="0 0 70 70">
+            <circle class="timer-bg" cx="35" cy="35" r="30"/>
+            <circle class="timer-fg" id="timerCircle" cx="35" cy="35" r="30"
+              stroke-dasharray="188.5" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-num" id="timerNum">8</div>
+        </div>
+      </div>
+    </div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">다음 →</button>
+  </div>
+
+  <!-- Spelling question -->
+  <div id="spellArea" style="display:none">
+    <div class="question-card" id="spellCard">
+      <div class="q-label">✏️ 스펠링 — 글자 타일을 눌러 단어를 완성하세요</div>
+      <div id="spellDefArea"></div>
+      <div id="spellKrArea"></div>
+      <div class="tts-row" id="spellTtsRow" style="margin-top:10px"></div>
+    </div>
+    <div class="spell-hint" id="spellHint"></div>
+    <div class="spell-answer-display" id="spellDisplay"></div>
+    <div class="letter-bank" id="letterBank"></div>
+    <div class="spell-actions">
+      <button class="spell-del-btn" onclick="spellDelete()">← 지우기</button>
+      <button class="spell-check-btn" id="spellCheckBtn" onclick="spellCheck()" disabled>확인 ✓</button>
+    </div>
+    <div class="feedback" id="spellFeedback"></div>
+    <button class="next-btn" id="spellNextBtn" onclick="nextQ()">다음 →</button>
+  </div>
+</div>
+
+<!-- ── SCREEN: EVENT RESULT ── -->
+<div class="screen" id="screenEventResult">
+  <div class="event-result-screen">
+    <span class="event-result-icon" id="evResultIcon">🏊</span>
+    <div class="event-result-title" id="evResultTitle">영영 읽기 완료!</div>
+    <div class="event-score-display" id="evResultScore" style="color:var(--e1)">80</div>
+    <div class="event-result-sub" id="evResultSub">8문제 중 8개 정답</div>
+    <div class="star-row" id="evStars">⭐⭐⭐</div>
+    <div id="evWrongReview"></div>
+    <button class="continue-btn" id="evContinueBtn" onclick="continueGame()">다음 종목 →</button>
+  </div>
+</div>
+
+<!-- ── SCREEN: FINAL RESULT ── -->
+<div class="screen" id="screenFinal">
+  <div class="final-screen">
+    <span class="medal-display" id="finalMedal">🥇</span>
+    <div class="final-title">단어 5종경기 완주!</div>
+    <div class="final-score" id="finalScore">450</div>
+    <div class="final-max" id="finalMax">/ 380점 만점</div>
+    <div class="final-grade" id="finalGrade">🏆 Gold</div>
+    <div class="breakdown" id="breakdown">
+      <h4>종목별 성적</h4>
+    </div>
+    <button class="retry-final-btn" onclick="retryGame()">🔄 다시 도전!</button>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+const VOCAB = [
+  { word:"aquarium",pos:"n",def:"a glass container in which fish and other water creatures can be kept",kr:"물고기와 다른 수생 생물을 넣어 기를 수 있는 유리 용기 → 수족관"},
+  { word:"at the same time",pos:"ph",def:"two or more things happening together",kr:"두 가지 이상의 일이 함께 일어나는 것 → 동시에"},
+  { word:"blog",pos:"n",def:"a website on which one person or group puts new information regularly",kr:"한 사람이나 단체가 정기적으로 새 정보를 올리는 웹사이트 → 블로그"},
+  { word:"ceremony",pos:"n",def:"an important event that includes a set of formal or traditional actions",kr:"공식적이거나 전통적인 행동들로 이루어진 중요한 행사 → 의식, 행사"},
+  { word:"chance",pos:"n",def:"a good time for you to do something",kr:"무언가를 하기에 좋은 때 → 기회"},
+  { word:"cleanup",pos:"n",def:"the act of cleaning something",kr:"무언가를 청소하는 행위 → 청소"},
+  { word:"dolphin",pos:"n",def:"a sea animal that looks like a large fish with a pointed mouth",kr:"뾰족한 입을 가진 큰 물고기처럼 생긴 바다 동물 → 돌고래"},
+  { word:"emotional",pos:"a",def:"showing strong feelings to other people",kr:"다른 사람들에게 강한 감정을 드러내는 → 감정적인"},
+  { word:"endangered",pos:"a",def:"in danger of disappearing because there are very few now alive",kr:"살아 있는 수가 매우 적어 사라질 위험에 처한 → 멸종 위기의"},
+  { word:"experience",pos:"n",def:"knowledge or skill that you get from doing, seeing, or feeling things",kr:"무언가를 하거나 보거나 느끼면서 얻는 지식이나 기술 → 경험"},
+  { word:"fishing net",pos:"n",def:"something made of strings or wires used for catching fish or animals",kr:"물고기나 동물을 잡는 데 사용되는 줄이나 철사로 만든 것 → 그물, 어망"},
+  { word:"global",pos:"a",def:"relating to the whole world",kr:"전 세계와 관련된 → 세계적인"},
+  { word:"issue",pos:"n",def:"a subject or problem that people are thinking and talking about",kr:"사람들이 생각하고 이야기하는 주제나 문제 → 문제, 사안"},
+  { word:"luckily",pos:"adv",def:"because of good luck",kr:"행운 덕분에 → 운 좋게도"},
+  { word:"quite",pos:"adv",def:"to a large degree",kr:"많은 정도로 → 꽤, 상당히"},
+  { word:"run an errand",pos:"ph",def:"to go somewhere to do a small task for someone",kr:"누군가를 위해 작은 일을 하러 어딘가에 가다 → 심부름하다"},
+  { word:"search",pos:"v",def:"to try to find someone or something by looking very carefully",kr:"매우 주의 깊게 살펴보며 누군가나 무언가를 찾으려 하다 → 찾다, 수색하다"},
+  { word:"survive",pos:"v",def:"to continue to live after a dangerous situation such as an accident or illness",kr:"사고나 질병 같은 위험한 상황 이후에도 계속 살아가다 → 살아남다"},
+  { word:"take part in",pos:"ph",def:"to do something together with other people, by joining them in an activity, discussion, event, etc.",kr:"활동, 토론, 행사 등에 함께하며 다른 사람들과 무언가를 하다 → 참가하다"},
+  { word:"various",pos:"a",def:"many different types of something",kr:"어떤 것의 여러 다른 종류 → 다양한"},
+  { word:"wave",pos:"v",def:"to move a hand from side to side in the air, usually to say hello or goodbye",kr:"보통 인사하거나 작별할 때 손을 공중에서 좌우로 움직이다 → 손을 흔들다"},
+  { word:"wild",pos:"n",def:"natural areas that are far away from towns",kr:"도시에서 멀리 떨어진 자연 지역 → 야생"},
+  { word:"wonderful",pos:"a",def:"very good",kr:"매우 좋은 → 훌륭한, 멋진"},
+  { word:"airport",pos:"n",def:"a place where airplanes take off and land",kr:"비행기가 이륙하고 착륙하는 장소 → 공항"},
+  { word:"apologize",pos:"v",def:"to tell someone that you are sorry that you have done something wrong",kr:"잘못한 것에 대해 미안하다고 누군가에게 말하다 → 사과하다"},
+  { word:"arrival",pos:"n",def:"the act of arriving somewhere",kr:"어딘가에 도착하는 행위 → 도착"},
+  { word:"capital",pos:"n",def:"an important city that is the center of government of a country",kr:"한 나라의 정부 중심지가 되는 중요한 도시 → 수도"},
+  { word:"casual",pos:"a",def:"not formal or not for a formal situation",kr:"공식적이지 않거나 공식적인 상황을 위한 것이 아닌 → 격식 없는, 캐주얼한"},
+  { word:"communicate",pos:"v",def:"to share information with others by speaking, writing, moving your body, etc.",kr:"말하기, 쓰기, 몸짓 등으로 다른 사람들과 정보를 나누다 → 소통하다"},
+  { word:"correctly",pos:"adv",def:"in a way that is right or true",kr:"맞거나 사실인 방식으로 → 올바르게"},
+  { word:"differently",pos:"adv",def:"in a way that is not the same",kr:"같지 않은 방식으로 → 다르게"},
+  { word:"emoji",pos:"n",def:"a small digital image that is used to show a feeling or idea in an email or text message",kr:"이메일이나 문자에서 감정이나 생각을 나타내는 데 사용되는 작은 디지털 이미지 → 이모지"},
+  { word:"expression",pos:"n",def:"something you say, write, or do to show your thoughts or feelings",kr:"생각이나 감정을 나타내기 위해 말하거나 쓰거나 행동하는 것 → 표현"},
+  { word:"gift",pos:"n",def:"something that you give to someone as a present",kr:"누군가에게 선물로 주는 것 → 선물"},
+  { word:"in addition",pos:"ph",def:"used for adding information to a statement",kr:"어떤 말에 정보를 덧붙일 때 사용하는 표현 → 게다가, 또한"},
+  { word:"loud",pos:"a",def:"making a sound that is very strong or high",kr:"매우 강하거나 높은 소리를 내는 → 시끄러운, 큰 소리의"},
+  { word:"loudly",pos:"adv",def:"with a great deal of volume",kr:"매우 큰 소리로 → 크게, 시끄럽게"},
+  { word:"meaning",pos:"n",def:"the thing or idea that a word, expression, or sign shows or tells",kr:"단어, 표현, 기호가 나타내거나 전달하는 것이나 생각 → 의미"},
+  { word:"misunderstanding",pos:"n",def:"a situation where someone is confused or wrong about something",kr:"누군가가 무언가에 대해 혼란스럽거나 잘못 이해한 상황 → 오해"},
+  { word:"probably",pos:"adv",def:"used to say that something is likely to happen or likely to be true",kr:"어떤 것이 일어날 것 같거나 사실일 것 같다고 말할 때 사용하는 말 → 아마도"},
+  { word:"repeat",pos:"v",def:"to say, tell, or do something again",kr:"무언가를 다시 말하거나 전하거나 하다 → 반복하다"},
+  { word:"sensitive",pos:"a",def:"easily changed or hurt by things around you",kr:"주변 것들에 의해 쉽게 변하거나 상처받는 → 예민한, 민감한"},
+  { word:"simple",pos:"a",def:"easy to understand or do, not difficult",kr:"이해하거나 하기 쉬운, 어렵지 않은 → 간단한"},
+  { word:"spell",pos:"v",def:"to say or write each letter of a word in the right order",kr:"단어의 각 글자를 올바른 순서로 말하거나 쓰다 → 철자를 말하다/쓰다"},
+  { word:"talk behind one's back",pos:"ph",def:"to say bad things about someone to other people when they are not there",kr:"누군가가 없을 때 다른 사람들에게 그 사람에 대해 나쁜 말을 하다 → 뒤에서 험담하다"},
+  { word:"wonder",pos:"v",def:"to think about something because you are curious and want to know more",kr:"호기심이 생겨 더 알고 싶어서 무언가에 대해 생각하다 → 궁금해하다"},
+];
+
+// single-word vocab only (for spelling event)
+const SINGLE_VOCAB = VOCAB.filter(v => !v.word.includes(' '));
+
+const EVENTS = [
+  { id:1, icon:'🏊', color:'var(--e1)', colorHex:'#00b4d8', name:'1종목 영영 읽기',  shortName:'영영읽기', type:'mcq_def_to_word', count:8,  pts:10,
+    desc:'<strong>영영 풀이(영어 설명)</strong>를 읽고 알맞은 단어를 4개 중에서 고르세요.<br>한글 힌트도 볼 수 있습니다.' },
+  { id:2, icon:'🚴', color:'var(--e2)', colorHex:'#f77f00', name:'2종목 한글→영어',  shortName:'한글→영어', type:'mcq_kr_to_word', count:8,  pts:10,
+    desc:'<strong>한글 뜻</strong>을 보고 알맞은 영어 단어를 4개 중에서 고르세요.' },
+  { id:3, icon:'🏃', color:'var(--e3)', colorHex:'#06d6a0', name:'3종목 영어→한글',  shortName:'영어→한글', type:'mcq_word_to_kr', count:8,  pts:10,
+    desc:'<strong>영어 단어</strong>를 보고 알맞은 한글 뜻을 4개 중에서 고르세요.' },
+  { id:4, icon:'✏️', color:'var(--e4)', colorHex:'#e63946', name:'4종목 스펠링',     shortName:'스펠링',  type:'spelling',       count:6,  pts:15,
+    desc:'한글 뜻과 영영 풀이를 보고 <strong>글자 타일을 눌러</strong> 단어의 철자를 맞춰보세요.' },
+  { id:5, icon:'⚡', color:'var(--e5)', colorHex:'#ffd60a', name:'5종목 타임어택',   shortName:'타임어택', type:'mcq_timed',       count:8,  pts:10,
+    desc:'<strong>8초 제한시간</strong> 안에 영영 풀이를 보고 단어를 고르세요!<br>빨리 맞출수록 보너스 점수를 받습니다 (최대 +7점).' },
+];
+
+// ── TTS ──
+let ttsVoices = [];
+function loadVoices(){ ttsVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }
+if (window.speechSynthesis){ loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+function speak(text, btnEl){
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  if (btnEl && btnEl.classList.contains('speaking')){
+    document.querySelectorAll('.tts-btn').forEach(b=>b.classList.remove('speaking')); return;
+  }
+  document.querySelectorAll('.tts-btn').forEach(b=>b.classList.remove('speaking'));
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang='en-US'; utt.rate=0.85; utt.pitch=1; utt.volume=1;
+  const vs = ttsVoices.length ? ttsVoices : window.speechSynthesis.getVoices();
+  const ev = vs.find(v=>v.lang==='en-US'&&v.localService)||vs.find(v=>v.lang==='en-GB'&&v.localService)||vs.find(v=>v.lang.startsWith('en'));
+  if (ev) utt.voice = ev;
+  if (btnEl) btnEl.classList.add('speaking');
+  window.speechSynthesis.resume();
+  window.speechSynthesis.speak(utt);
+  const ka = setInterval(()=>{ if(!window.speechSynthesis.speaking){clearInterval(ka);return;} window.speechSynthesis.resume(); },5000);
+  utt.onend = utt.onerror = ()=>{ clearInterval(ka); if(btnEl) btnEl.classList.remove('speaking'); };
+}
+
+// ── GAME STATE ──
+let gameQuestions = [];   // [{event, item, choices}]
+let eventScores = [];     // score per event
+let eventCorrects = [];   // correct count per event
+let eventWrongs = [];     // wrong items per event
+let currentEventIdx = 0;
+let currentQIdx = 0;
+let totalScore = 0;
+let timerInterval = null;
+let timerSec = 8;
+let qAnswered = false;
+let currentSpellLetters = [];
+let currentSpellAnswer = [];
+let spellCorrectWord = '';
+
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function pick(arr,n){ return shuffle(arr).slice(0,n); }
+
+function buildEventQuestions(ev){
+  const pool = ev.type==='spelling' ? shuffle(SINGLE_VOCAB).slice(0,ev.count) : shuffle(VOCAB).slice(0,ev.count);
+  return pool.map(item=>{
+    if(ev.type==='spelling') return {ev, item, choices:null};
+    const wrongPool = VOCAB.filter(v=>v.word!==item.word);
+    const wrongs = pick(wrongPool, 3);
+    return {ev, item, choices: shuffle([item,...wrongs])};
+  });
+}
+
+// ── SCREEN SWITCH ──
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── GAME FLOW ──
+function startGame(){
+  gameQuestions = EVENTS.map(ev => buildEventQuestions(ev));
+  eventScores   = [0,0,0,0,0];
+  eventCorrects = [0,0,0,0,0];
+  eventWrongs   = [[],[],[],[],[]];
+  totalScore = 0;
+  currentEventIdx = 0;
+  showEventIntro(0);
+}
+
+function showEventIntro(idx){
+  const ev = EVENTS[idx];
+  document.getElementById('evNumLabel').textContent = `EVENT ${ev.id} / 5`;
+  document.getElementById('evBigIcon').textContent = ev.icon;
+  document.getElementById('evTitle').textContent = ev.name;
+  document.getElementById('evDesc').innerHTML = ev.desc;
+  document.getElementById('evBadge').textContent = `${ev.count}문제 · 각 ${ev.pts}점${ev.type==='mcq_timed'?' + 속도보너스':''}`;
+  document.getElementById('evBadge').style.background = `${ev.colorHex}22`;
+  document.getElementById('evBadge').style.color = ev.colorHex;
+  const goBtn = document.getElementById('evGoBtn');
+  goBtn.style.background = ev.colorHex;
+  goBtn.style.boxShadow = `0 4px 20px ${ev.colorHex}55`;
+  document.documentElement.style.setProperty('--active-color', ev.colorHex);
+  currentQIdx = 0;
+  showScreen('screenEventIntro');
+}
+
+function startEvent(){
+  renderEventDots();
+  renderQuestion();
+  showScreen('screenQuestion');
+}
+
+function renderEventDots(){
+  const dots = document.getElementById('eventDots');
+  dots.innerHTML = EVENTS.map((ev,i)=>{
+    let cls = 'event-dot';
+    if (i < currentEventIdx) cls += ' done';
+    else if (i === currentEventIdx) cls += ' active';
+    return `<div class="${cls}" style="--active-color:${ev.colorHex}"></div>`;
+  }).join('');
+}
+
+function renderQuestion(){
+  const ev = EVENTS[currentEventIdx];
+  const qs = gameQuestions[currentEventIdx];
+  const q  = qs[currentQIdx];
+  const total = ev.count;
+  qAnswered = false;
+
+  // progress
+  document.getElementById('qProgressBar').style.width = `${(currentQIdx/total)*100}%`;
+  document.getElementById('qProgressBar').style.background = ev.colorHex;
+  document.getElementById('qCounter').textContent = `${currentQIdx+1} / ${total}`;
+  document.getElementById('qEventTag').textContent = ev.shortName;
+  document.getElementById('qEventTag').style.background = ev.colorHex;
+  document.getElementById('qScoreTag').style.color = ev.colorHex;
+  document.getElementById('qScoreTag').textContent = `${eventScores[currentEventIdx]}점`;
+
+  const nextBtn = document.getElementById('nextBtn');
+  const spellNextBtn = document.getElementById('spellNextBtn');
+  nextBtn.style.display = 'none'; spellNextBtn.style.display = 'none';
+  nextBtn.style.background = ev.colorHex; nextBtn.style.color = '#000';
+  spellNextBtn.style.background = ev.colorHex; spellNextBtn.style.color = '#000';
+
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('spellFeedback').textContent = '';
+  document.getElementById('spellFeedback').className = 'feedback';
+
+  if(ev.type === 'spelling'){
+    renderSpellingQ(q, ev);
+  } else {
+    renderMcqQ(q, ev);
+  }
+}
+
+// ── MCQ ──
+function renderMcqQ(q, ev){
+  document.getElementById('mcqArea').style.display = 'block';
+  document.getElementById('spellArea').style.display = 'none';
+  document.getElementById('timerArea').style.display = ev.type==='mcq_timed' ? 'block' : 'none';
+
+  const card = document.getElementById('questionCard');
+  card.style.setProperty('--active-color', ev.colorHex);
+
+  const wordArea = document.getElementById('qWordArea');
+  const defArea  = document.getElementById('qDefArea');
+  const krArea   = document.getElementById('qKrArea');
+  const ttsRow   = document.getElementById('ttsRow');
+
+  wordArea.innerHTML = ''; defArea.innerHTML = ''; krArea.innerHTML = ''; ttsRow.innerHTML = '';
+
+  if(ev.type === 'mcq_def_to_word' || ev.type === 'mcq_timed'){
+    document.getElementById('qLabel').textContent = '영영 풀이를 보고 단어를 고르세요';
+    defArea.innerHTML = `<div class="q-def">${q.item.def}</div>`;
+    krArea.innerHTML  = `<div class="q-kr">🇰🇷 ${q.item.kr}</div>`;
+    ttsRow.innerHTML  = `<button class="tts-btn" data-text="${escAttr(q.item.def)}" onclick="speakAttr(this)">🔊 듣기</button>`;
+  } else if(ev.type === 'mcq_kr_to_word'){
+    document.getElementById('qLabel').textContent = '한글 뜻을 보고 단어를 고르세요';
+    wordArea.innerHTML = `<div class="q-kr" style="font-size:16px;font-weight:700;margin-bottom:10px">🇰🇷 ${q.item.kr}</div>`;
+  } else if(ev.type === 'mcq_word_to_kr'){
+    document.getElementById('qLabel').textContent = '단어의 한글 뜻을 고르세요';
+    wordArea.innerHTML = `<div class="q-word">${q.item.word}</div>`;
+    ttsRow.innerHTML   = `<button class="tts-btn" data-text="${escAttr(q.item.word)}" onclick="speakAttr(this)">🔊 듣기</button>`;
+  }
+
+  // choices
+  const nums = ['①','②','③','④'];
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = q.choices.map((c,i)=>{
+    const label = ev.type==='mcq_word_to_kr' ? c.kr : c.word;
+    const safeLabel = escAttr(label);
+    const correctLabel = ev.type==='mcq_word_to_kr' ? q.item.kr : q.item.word;
+    return `<button class="choice-btn" data-answer="${safeLabel}" data-correct="${escAttr(correctLabel)}" onclick="selectMcq(this)">
+      <span class="num">${nums[i]}</span>${label}
+    </button>`;
+  }).join('');
+
+  // timer
+  if(ev.type === 'mcq_timed') startTimer();
+}
+
+let timerBonus = 0;
+function startTimer(){
+  clearInterval(timerInterval);
+  timerSec = 8;
+  timerBonus = 7;
+  updateTimerUI();
+  timerInterval = setInterval(()=>{
+    timerSec--;
+    timerBonus = Math.max(0, timerSec - 1);
+    updateTimerUI();
+    if(timerSec <= 0){
+      clearInterval(timerInterval);
+      if(!qAnswered) timeOut();
+    }
+  }, 1000);
+}
+function updateTimerUI(){
+  const circ = 2 * Math.PI * 30;
+  const offset = circ * (1 - timerSec/8);
+  document.getElementById('timerCircle').style.strokeDashoffset = offset;
+  document.getElementById('timerNum').textContent = timerSec;
+  const col = timerSec > 4 ? '#ffd60a' : timerSec > 2 ? '#f77f00' : '#e63946';
+  document.getElementById('timerCircle').style.stroke = col;
+  document.getElementById('timerNum').style.color = col;
+}
+function timeOut(){
+  qAnswered = true;
+  document.querySelectorAll('.choice-btn').forEach(b=>{
+    b.disabled = true;
+    if(b.dataset.answer === b.dataset.correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('feedback');
+  fb.textContent = '⏰ 시간 초과!'; fb.className = 'feedback wrong';
+  eventWrongs[currentEventIdx].push(gameQuestions[currentEventIdx][currentQIdx].item);
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function selectMcq(btn){
+  if(qAnswered) return;
+  qAnswered = true;
+  clearInterval(timerInterval);
+  const ev = EVENTS[currentEventIdx];
+  const chosen  = btn.dataset.answer;
+  const correct = btn.dataset.correct;
+  document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+  const fb = document.getElementById('feedback');
+  if(chosen === correct){
+    btn.classList.add('correct');
+    const pts = ev.pts + (ev.type==='mcq_timed' ? timerBonus : 0);
+    eventScores[currentEventIdx] += pts;
+    eventCorrects[currentEventIdx]++;
+    totalScore += pts;
+    fb.textContent = ev.type==='mcq_timed' && timerBonus > 0 ? `🎉 정답! +${pts}점 (보너스 +${timerBonus})` : '🎉 정답!';
+    fb.className = 'feedback correct';
+    document.getElementById('qScoreTag').textContent = `${eventScores[currentEventIdx]}점`;
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.choice-btn').forEach(b=>{ if(b.dataset.answer===correct) b.classList.add('correct'); });
+    fb.textContent = '❌ 틀렸어요'; fb.className = 'feedback wrong';
+    eventWrongs[currentEventIdx].push(gameQuestions[currentEventIdx][currentQIdx].item);
+  }
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+// ── SPELLING ──
+let spellTileUsed = [];
+function renderSpellingQ(q, ev){
+  document.getElementById('mcqArea').style.display = 'none';
+  document.getElementById('spellArea').style.display = 'block';
+  spellCorrectWord = q.item.word.toLowerCase();
+  currentSpellLetters = [];
+  currentSpellAnswer  = [];
+  spellTileUsed = [];
+
+  document.getElementById('spellDefArea').innerHTML = `<div class="q-def">${q.item.def}</div>`;
+  document.getElementById('spellKrArea').innerHTML  = `<div class="q-kr">🇰🇷 ${q.item.kr}</div>`;
+  document.getElementById('spellTtsRow').innerHTML  = `<button class="tts-btn" data-text="${escAttr(q.item.def)}" onclick="speakAttr(this)">🔊 설명 듣기</button>`;
+  document.getElementById('spellHint').innerHTML    = `글자 수: <span>${spellCorrectWord.length}자</span>`;
+  document.getElementById('spellCheckBtn').disabled = true;
+
+  // build scrambled tiles: word letters + decoys
+  const wLetters = spellCorrectWord.split('');
+  const decoyPool = 'abcdefghijklmnoprstuvwy'.split('').filter(l=>!wLetters.includes(l));
+  const nDecoy = spellCorrectWord.length <= 4 ? 3 : spellCorrectWord.length <= 6 ? 2 : 1;
+  const decoys = shuffle(decoyPool).slice(0, nDecoy);
+  const allTiles = shuffle([...wLetters, ...decoys]);
+  currentSpellLetters = allTiles;
+  spellTileUsed = new Array(allTiles.length).fill(false);
+
+  renderSpellTiles();
+  renderSpellDisplay();
+}
+
+function renderSpellTiles(){
+  document.getElementById('letterBank').innerHTML = currentSpellLetters.map((l,i)=>
+    `<div class="letter-tile${spellTileUsed[i]?' used':''}" data-idx="${i}" onclick="spellTap(this)">${l.toUpperCase()}</div>`
+  ).join('');
+}
+
+function renderSpellDisplay(){
+  const target = spellCorrectWord;
+  let html = '';
+  for(let i=0; i<currentSpellAnswer.length; i++){
+    html += `<div class="letter-placed" onclick="spellRemove(${i})">${currentSpellAnswer[i].toUpperCase()}</div>`;
+  }
+  for(let i=currentSpellAnswer.length; i<target.length; i++){
+    html += `<div class="letter-ghost"></div>`;
+  }
+  document.getElementById('spellDisplay').innerHTML = html;
+  document.getElementById('spellCheckBtn').disabled = (currentSpellAnswer.length < target.length);
+}
+
+function spellTap(el){
+  if(el.classList.contains('used')) return;
+  if(spellFeedbackShowing) return;
+  const idx = parseInt(el.dataset.idx);
+  spellTileUsed[idx] = true;
+  currentSpellAnswer.push(currentSpellLetters[idx]);
+  renderSpellTiles();
+  renderSpellDisplay();
+}
+
+function spellRemove(pos){
+  if(spellFeedbackShowing) return;
+  // find which tile corresponds
+  const removed = currentSpellAnswer.splice(pos, 1)[0];
+  // un-use first matching tile
+  for(let i=0;i<currentSpellLetters.length;i++){
+    if(spellTileUsed[i] && currentSpellLetters[i]===removed){ spellTileUsed[i]=false; break; }
+  }
+  renderSpellTiles();
+  renderSpellDisplay();
+}
+
+function spellDelete(){
+  if(currentSpellAnswer.length===0||spellFeedbackShowing) return;
+  spellRemove(currentSpellAnswer.length-1);
+}
+
+let spellFeedbackShowing = false;
+function spellCheck(){
+  const typed = currentSpellAnswer.join('').toLowerCase();
+  const ev = EVENTS[currentEventIdx];
+  spellFeedbackShowing = true;
+  document.getElementById('spellCheckBtn').disabled = true;
+
+  const fb = document.getElementById('spellFeedback');
+  if(typed === spellCorrectWord){
+    eventScores[currentEventIdx] += ev.pts;
+    eventCorrects[currentEventIdx]++;
+    totalScore += ev.pts;
+    fb.textContent = '🎉 정답!'; fb.className = 'feedback correct';
+    document.getElementById('qScoreTag').textContent = `${eventScores[currentEventIdx]}점`;
+    // highlight display green
+    document.querySelectorAll('.letter-placed').forEach(el=>{ el.style.background='#06d6a0'; el.style.color='#000'; });
+  } else {
+    fb.innerHTML = `❌ 틀렸어요 — 정답: <span style="color:#e63946;font-family:'Space Mono'">${spellCorrectWord}</span>`;
+    fb.className = 'feedback wrong';
+    document.querySelectorAll('.letter-placed').forEach(el=>{ el.style.background='#e63946'; el.style.color='#fff'; });
+    eventWrongs[currentEventIdx].push(gameQuestions[currentEventIdx][currentQIdx].item);
+  }
+  document.getElementById('spellNextBtn').style.display = 'block';
+}
+
+// ── NEXT Q / EVENT DONE ──
+function nextQ(){
+  spellFeedbackShowing = false;
+  clearInterval(timerInterval);
+  currentQIdx++;
+  const ev = EVENTS[currentEventIdx];
+  if(currentQIdx >= ev.count){
+    showEventResult();
+  } else {
+    renderEventDots();
+    renderQuestion();
+  }
+}
+
+function showEventResult(){
+  const ev = EVENTS[currentEventIdx];
+  const correct = eventCorrects[currentEventIdx];
+  const maxPts  = ev.type==='mcq_timed' ? ev.count*(ev.pts+7) : ev.count*ev.pts;
+  const score   = eventScores[currentEventIdx];
+  const pct     = score / maxPts;
+
+  document.getElementById('evResultIcon').textContent = ev.icon;
+  document.getElementById('evResultTitle').textContent = `${ev.name} 완료!`;
+  document.getElementById('evResultScore').textContent = `${score}점`;
+  document.getElementById('evResultScore').style.color = ev.colorHex;
+  document.getElementById('evResultSub').textContent   = `${ev.count}문제 중 ${correct}개 정답`;
+
+  const stars = pct >= 0.85 ? '⭐⭐⭐' : pct >= 0.6 ? '⭐⭐' : '⭐';
+  document.getElementById('evStars').textContent = stars;
+
+  // wrong review
+  const ws = eventWrongs[currentEventIdx];
+  const wr = document.getElementById('evWrongReview');
+  if(ws.length > 0){
+    wr.innerHTML = `<div class="wrong-review">
+      <h4>❌ 틀린 단어 (${ws.length}개)</h4>
+      ${ws.map(w=>`<div class="wrong-item"><span class="wrong-word">${w.word}</span><span class="wrong-kr">${w.kr}</span></div>`).join('')}
+    </div>`;
+  } else {
+    wr.innerHTML = `<div style="color:#06d6a0;font-size:14px;margin-bottom:16px">🌟 모두 정답! 완벽해요!</div>`;
+  }
+
+  const contBtn = document.getElementById('evContinueBtn');
+  if(currentEventIdx >= 4){
+    contBtn.textContent = '🏁 최종 결과 보기 →';
+  } else {
+    contBtn.textContent = `${EVENTS[currentEventIdx+1].icon} 다음 종목 →`;
+  }
+
+  showScreen('screenEventResult');
+}
+
+function continueGame(){
+  currentEventIdx++;
+  if(currentEventIdx >= 5){
+    showFinal();
+  } else {
+    showEventIntro(currentEventIdx);
+  }
+}
+
+// ── FINAL ──
+function showFinal(){
+  const total = totalScore;
+  const maxScore = EVENTS.reduce((s,ev)=> s + ev.count * (ev.type==='mcq_timed' ? ev.pts+7 : ev.pts), 0);
+  const pct = total / maxScore;
+
+  let medal, grade, gradeStyle;
+  if(pct >= 0.88){ medal='🥇'; grade='🏆 GOLD'; gradeStyle='background:rgba(255,214,10,0.15);color:#ffd60a;border:2px solid #ffd60a'; }
+  else if(pct >= 0.72){ medal='🥈'; grade='🥈 SILVER'; gradeStyle='background:rgba(180,200,220,0.15);color:#b0cce0;border:2px solid #b0cce0'; }
+  else if(pct >= 0.55){ medal='🥉'; grade='🥉 BRONZE'; gradeStyle='background:rgba(200,130,60,0.15);color:#c87840;border:2px solid #c87840'; }
+  else { medal='🏅'; grade='🎽 FINISHER'; gradeStyle='background:rgba(100,180,100,0.15);color:#80c080;border:2px solid #80c080'; }
+
+  document.getElementById('finalMedal').textContent = medal;
+  document.getElementById('finalScore').textContent = total;
+  document.getElementById('finalMax').textContent   = `/ ${maxScore}점 만점 (${Math.round(pct*100)}%)`;
+  const gradeEl = document.getElementById('finalGrade');
+  gradeEl.textContent = grade; gradeEl.style.cssText = gradeStyle;
+
+  // breakdown
+  const bd = document.getElementById('breakdown');
+  bd.innerHTML = '<h4>종목별 성적</h4>' + EVENTS.map((ev,i)=>{
+    const maxPts = ev.count * (ev.type==='mcq_timed' ? ev.pts+7 : ev.pts);
+    const sc = eventScores[i];
+    const pct = maxPts > 0 ? sc/maxPts : 0;
+    return `<div class="breakdown-row">
+      <span class="bd-icon">${ev.icon}</span>
+      <span class="bd-name">${ev.shortName}</span>
+      <div class="bd-bar-wrap"><div class="bd-bar" style="width:${Math.round(pct*100)}%;background:${ev.colorHex}"></div></div>
+      <span class="bd-pts">${sc} / ${maxPts}</span>
+    </div>`;
+  }).join('');
+
+  if(pct >= 0.72) launchConfetti();
+  showScreen('screenFinal');
+}
+
+function retryGame(){ startGame(); }
+
+// ── HELPERS ──
+function escAttr(s){ return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/'/g,'&#39;').replace(/</g,'&lt;'); }
+function speakAttr(btn){ speak(btn.dataset.text, btn); }
+
+function launchConfetti(){
+  const wrap = document.getElementById('confettiWrap');
+  wrap.innerHTML = '';
+  const cols = ['#00b4d8','#06d6a0','#ffd60a','#f77f00','#e63946','#ffffff'];
+  for(let i=0;i<80;i++){
+    const el = document.createElement('div');
+    el.className = 'cp';
+    el.style.cssText = `left:${Math.random()*100}vw;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;animation-duration:${1.5+Math.random()*2}s;animation-delay:${Math.random()*0.8}s;`;
+    wrap.appendChild(el);
+  }
+  setTimeout(()=>wrap.innerHTML='', 4000);
+}
+</script>
+</body>
+</html>
